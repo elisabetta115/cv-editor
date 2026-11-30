@@ -13,7 +13,7 @@ from unittest import mock
 
 from support import DataDirTestCase
 from cv_editor import server, workspace
-from cv_editor.server import TOKEN, Handler, OpenPages
+from cv_editor.server import TOKEN, Handler, OpenPages, Route
 
 
 class OpenPagesTest(DataDirTestCase):
@@ -62,7 +62,7 @@ class OpenPagesTest(DataDirTestCase):
 
     def test_needs_the_token(self):
         self.assertEqual(self.open_page(token="wrong").status, 403)
-        self.assertEqual(self.pages.count, 0)
+        self.assertTrue(self.wait_for(lambda: self.pages.count == 0))
         self.server.shutdown()
 
     def test_closes_once_no_page_is_open(self):
@@ -73,6 +73,30 @@ class OpenPagesTest(DataDirTestCase):
         page.close()
         self.serving.join(5)
         self.assertFalse(self.serving.is_alive(), "still running with no page open")
+
+    def test_open_while_answering(self):
+        """A request that takes a while (a PDF, an import, a translation) keeps it open, even with no page open;
+        asking whether it is running does not."""
+        slow = {("GET", "/api/slow"): Route(lambda r: time.sleep(1) or {"done": True}, lock=False)}
+        with mock.patch.dict(server.ROUTES, slow):
+            self.pages.close_with_browser(self.server, after=0.3, check=0.05)
+            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+            self.addCleanup(connection.close)
+            connection.request("GET", "/api/slow", headers={"Host": f"127.0.0.1:{self.port}", "X-Token": TOKEN})
+            self.assertEqual(connection.getresponse().read(), b'{"done": true}')
+            self.assertTrue(self.serving.is_alive(), "closed while answering")
+            # asked again and again (by a second editor, or the test of the app): it still closes
+            end = time.monotonic() + 5
+            while self.serving.is_alive() and time.monotonic() < end:
+                try:
+                    ping = http.client.HTTPConnection("127.0.0.1", self.port, timeout=0.5)
+                    ping.request("GET", "/api/ping")
+                    ping.getresponse().read()
+                    ping.close()
+                except OSError:
+                    pass          # closed meanwhile
+                time.sleep(0.05)
+            self.assertFalse(self.serving.is_alive(), "kept open by the pings")
 
     def test_closes_if_no_page_ever_opens(self):
         self.pages.close_with_browser(self.server, after=0.2, check=0.05)

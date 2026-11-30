@@ -6,6 +6,7 @@ and translator.py, which know nothing about the web.
 """
 import json
 import re
+from contextlib import contextmanager
 import secrets
 import threading
 import time
@@ -41,14 +42,23 @@ ALIVE_EVERY = 4                    # seconds between the dots of /api/alive
 
 
 class OpenPages:
-    """The editor's pages open in the browser, for an editor that closes with the browser (the app, which has no
-    window of its own to close): such a page keeps a request to /api/alive open for as long as it is open."""
+    """Whether the editor is in use, for an editor that closes with the browser (the app, which has no window of its
+    own to close): an open page keeps a request to /api/alive going for as long as it is open, and every request
+    counts while it is being answered (a PDF, an import or a translation can take a while)."""
 
     def __init__(self):
         self.watched = False            # True: the pages keep /api/alive open (close_with_browser)
-        self.count = 0
-        self.since = time.monotonic()   # when the last one was closed (or the editor started)
+        self.count = 0                  # requests being answered, /api/alive of the open pages included
+        self.since = time.monotonic()   # when the last one ended (or the editor started)
         self.lock = threading.Lock()
+
+    @contextmanager
+    def answering(self):
+        self.opened()
+        try:
+            yield
+        finally:
+            self.closed()
 
     def opened(self):
         with self.lock:
@@ -60,13 +70,14 @@ class OpenPages:
             self.since = time.monotonic()
 
     def idle(self):
-        """Seconds without any page open (0 while one is)."""
+        """Seconds without any page open or request being answered (0 while there is one)."""
         with self.lock:
             return 0 if self.count else time.monotonic() - self.since
 
     def close_with_browser(self, server, after=60, check=5):
-        """Stops the server once no page has been open for `after` seconds: after the last one was closed, or after
-        the start if the browser never opened one. A minute is enough to reload a page or open the editor again."""
+        """Stops the server once it has not been in use for `after` seconds: no page open and no request being
+        answered, since the last one ended or since the start (if the browser never opened a page). A minute is
+        enough to reload a page or to open the editor again."""
         self.watched = True
 
         def watch():
@@ -219,10 +230,18 @@ class Handler(BaseHTTPRequestHandler):
         return not need_token or secrets.compare_digest(self.headers.get("X-Token", ""), TOKEN)
 
     def do_GET(self):
+        if urlparse(self.path).path == "/api/ping":  # answered to anyone: tells a second editor that this one is open
+            return self._json({"editor": "curriculum"})  # (and is no sign of use: it does not keep the app open)
+        with PAGES.answering():
+            self._get()
+
+    def do_POST(self):
+        with PAGES.answering():
+            self._post()
+
+    def _get(self):
         url = urlparse(self.path)
         path = unquote(url.path)
-        if path == "/api/ping":  # answered to anyone: tells a second editor that this one is already open
-            return self._json({"editor": "curriculum"})
         if not self._allowed(need_token=False):
             return self._send(403, b"", "text/plain")
         if path == "/":
@@ -233,7 +252,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._api("GET", path, Request(parse_qs(url.query), self.headers))
         return self._static(path)
 
-    def do_POST(self):
+    def _post(self):
         path = urlparse(self.path).path
         if not self._allowed():
             return self._send(403, b"", "text/plain")
@@ -276,16 +295,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/plain")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        PAGES.opened()
         try:
             while True:
                 self.wfile.write(b".")
                 self.wfile.flush()
                 time.sleep(ALIVE_EVERY)
         except OSError:
-            pass  # the page was closed or reloaded
-        finally:
-            PAGES.closed()
+            pass  # the page was closed or reloaded: the request ends, and with it what it counted (do_GET)
 
     def _static(self, path):
         """A file of the folders the browser may read: stylesheets, fonts, the generated pages and photos."""

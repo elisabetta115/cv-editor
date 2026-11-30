@@ -34,6 +34,14 @@ class Failed(Exception):
     pass
 
 
+STEP = ["getting the app"]   # what the test is doing: said when something fails
+
+
+def step(text):
+    STEP[0] = text
+    print(f"- {text}", flush=True)
+
+
 def check(condition, message):
     if not condition:
         raise Failed(message)
@@ -135,6 +143,7 @@ def program_in_dist(folder):
 def try_the_app(program, data):
     """Starts the app and uses it. Returns what was seen."""
     port, seen = free_port(), {}
+    step("starting the app")
     command = [str(program), "--no-browser", "--port", str(port)] + (["--data", str(data)] if data else [])
     # APPIMAGE_EXTRACT_AND_RUN: an AppImage that runs without FUSE (missing on some build machines)
     subprocess.Popen(command, env={**os.environ, "APPIMAGE_EXTRACT_AND_RUN": "1"},
@@ -145,6 +154,7 @@ def try_the_app(program, data):
         time.sleep(0.5)
     seen["start seconds"] = round(time.monotonic() - started, 1)
 
+    step("opening the editor's page")
     status, _, page = editor.request("GET", "/")
     page = page.decode()
     check(status == 200 and "<title>CV Editor</title>" in page, "The editor's page did not come")
@@ -153,12 +163,14 @@ def try_the_app(program, data):
     for path in ("/web/editor.css", "/web/js/main.js", "/styles/formal.css", "/fonts/OFL.txt"):
         check(editor.request("GET", path)[0] == 200, f"Missing from the app: {path}")
 
+    step("importing the example CV")
     name = editor.api("/api/import", {"data": editor.api("/api/example"), "mode": "copy"})["profiles"][0]
     cv_folder = (Path(data) if data else documents_folder() / "CV Editor") / "cvs" / name
     check(cv_folder.is_dir(), f"The CV is not in {cv_folder}")
     seen["cv folder"] = str(cv_folder)
     content = editor.api(f"/api/data?cv={quote(name)}")["languages"]["en"]["data"]
     for style in ("formal", "modern"):
+        step(f"making the PDF ({style})")
         status, kind, pdf = editor.request("POST", "/api/pdf", {"profile": name, "language": "en", "style": style,
                                                                 "data": content})
         check(status == 200 and kind == "application/pdf" and pdf.startswith(b"%PDF"),
@@ -169,6 +181,7 @@ def try_the_app(program, data):
         shutil.rmtree(cv_folder, ignore_errors=True)
 
     # a page opens and is closed: the app ends by itself about a minute later
+    step("waiting for the app to close by itself")
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
     connection.request("GET", "/api/alive", headers={"Host": f"127.0.0.1:{port}", "X-Token": editor.token})
     answer = connection.getresponse()
@@ -194,6 +207,7 @@ def main():
         program = Path(args.app) if args.app else program_in_dist(folder)
         seen = try_the_app(program, args.data)
         if sys.platform == "win32" and not args.app:
+            step("uninstalling the app")
             uninstall_windows(program)
             seen["uninstalled"] = True
         print(json.dumps(seen, indent=1))
@@ -201,7 +215,8 @@ def main():
     except (Failed, OSError, subprocess.SubprocessError, StopIteration, AttributeError) as e:
         log = cache_folder() / "cv-editor.log"
         tail = "\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-40:]) if log.is_file() else "(no log)"
-        report(f"The app does not work: {type(e).__name__}", f"{e}\n\nThe end of the app's log ({log}):\n{tail}")
+        report(f"The app does not work: {type(e).__name__} while {STEP[0]}",
+               f"{e}\n\nThe end of the app's log ({log}):\n{tail}")
         sys.exit(1)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
