@@ -7,6 +7,9 @@ cvs/
 PDF/
 # generated pages used to print the PDFs
 src/html/
+# the app being built, and the apps built (packaging/build.py)
+build/
+dist/
 # your own photos and PDFs kept in the project folder: never in git
 /*.pdf
 /*.jpg

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CV Editor</title>
 <meta name="description" content="Write your CV once and export it as PDF in several languages and 50 styles. Free, open source, and your data never leaves your computer.">
+<link rel="icon" href="images/icon.png">
 <style>
   :root {
     --bg: #ffffff; --bg-soft: #f4f5f8; --text: #1b1f27; --muted: #5b6372; --line: #e2e5eb;
@@ -57,6 +58,15 @@
   .steps { max-width: 720px; margin: 0 auto; }
   .steps ol { padding-left: 22px; }
   .steps li { margin: 0 0 18px; }
+  .downloads { margin-bottom: 36px; }
+  .downloads .card { display: flex; flex-direction: column; gap: 10px; }
+  .downloads .card h3 { margin: 0; }
+  .downloads .card p { flex: 1; }
+  .downloads .btn { justify-content: center; }
+  .notes ul { padding-left: 22px; }
+  .notes li { margin: 0 0 8px; }
+  details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; }
   pre {
     background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
     overflow-x: auto; font: 14.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 8px 0 0;
@@ -83,7 +93,7 @@
     <nav>
       <a href="#features">Features</a>
       <a href="#styles">Styles</a>
-      <a href="#start">Get started</a>
+      <a href="#download">Download</a>
       <a href="https://github.com/elisabetta115/cv-editor">GitHub</a>
     </nav>
   </div>
@@ -95,9 +105,9 @@
     <p class="lead">A free, open-source CV editor with a live preview. Export polished PDFs in 50 styles and
       16 colours, in as many languages as you need. It runs on your own computer: no account, nothing uploaded.</p>
     <div class="buttons">
-      <a class="btn primary" href="https://github.com/elisabetta115/cv-editor/archive/refs/heads/main.zip">
+      <a class="btn primary" id="get" href="#download">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-        Download
+        <span>Download</span>
       </a>
       <a class="btn" href="https://github.com/elisabetta115/cv-editor">View the code on GitHub</a>
     </div>
@@ -157,24 +167,59 @@
     </div>
   </section>
 
-  <section id="start" class="soft">
-    <div class="wrap steps">
-      <h2>Get started</h2>
-      <p class="sub">It takes a minute. You need <a href="https://www.python.org/downloads/">Python</a> 3.11 or later
-        and Chrome, Chromium or Edge.</p>
-      <ol>
-        <li><a href="https://github.com/elisabetta115/cv-editor/archive/refs/heads/main.zip"><strong>Download</strong></a>
-          the project and unzip it, or clone it:
-          <pre><code>git clone https://github.com/elisabetta115/cv-editor.git</code></pre></li>
-        <li><strong>Open the editor</strong>: in the project folder, double-click <strong>Start CV Editor - Windows</strong>
-          on Windows or <strong>Start CV Editor - Mac.command</strong> on a Mac; on Linux, run
-          <pre><code>python3 src/editor.py</code></pre>
-          It opens in your browser. The first time, Windows or macOS may ask you to confirm: the
-          <a href="https://github.com/elisabetta115/cv-editor#quick-start">guide</a> shows how.</li>
-        <li><strong>Create your CV</strong>, or import the example to try it first, and press <strong>PDF</strong>.</li>
-      </ol>
-      <p>Everything else, from automatic translation to a shortcut on your desktop, is explained in the
-        <a href="https://github.com/elisabetta115/cv-editor#readme">guide on GitHub</a>.</p>
+  <section id="download" class="soft">
+    <div class="wrap">
+      <h2>Download</h2>
+      <p class="sub">The app is ready to use, with nothing else to install. It opens in your browser, keeps your CVs in
+        <strong>Documents → CV Editor</strong>, and closes by itself when you close its tab.</p>
+      <div class="grid downloads">
+        <div class="card">
+          <h3>Windows</h3>
+          <p>Windows 10 or 11. Open the file and follow the steps: CV Editor appears in the Start menu.</p>
+          <a class="btn primary" href="https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Windows-Setup.exe">Download for Windows</a>
+        </div>
+        <div class="card">
+          <h3>Mac</h3>
+          <p>Open the file and drag CV Editor to Applications. Which Mac? Apple menu → About This Mac says
+            <em>Chip</em> (Apple chip) or <em>Processor</em> (Intel).</p>
+          <a class="btn primary" href="https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Mac-AppleChip.dmg">Mac with Apple chip</a>
+          <a class="btn" href="https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Mac-Intel.dmg">Mac with Intel processor</a>
+        </div>
+        <div class="card">
+          <h3>Linux</h3>
+          <p>One file for 64-bit PCs. Allow it to run as a program (right-click → Properties → Permissions), then
+            double-click it.</p>
+          <a class="btn primary" href="https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Linux-x86_64.AppImage">Download for Linux</a>
+        </div>
+      </div>
+      <div class="steps notes">
+        <p><strong>The first time</strong>, Windows or macOS may warn you, because the app is not registered with
+          Microsoft or Apple (that costs money every year). It asks only once:</p>
+        <ul>
+          <li><strong>Windows</strong> (“Windows protected your PC”): click <strong>More info</strong>, then
+            <strong>Run anyway</strong>.</li>
+          <li><strong>Mac</strong> (“Apple could not verify…”): click <strong>Done</strong>, open
+            <strong>System Settings → Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>.
+            Then let it use your Documents folder when it asks.</li>
+        </ul>
+        <p>To make the PDFs, the app uses Chrome, Edge or Brave in the background: every Windows computer has Edge;
+          on a Mac that only has Safari, install <a href="https://www.google.com/chrome/">Chrome</a> first.</p>
+        <details>
+          <summary>Or run it with Python</summary>
+          <p>To run the source code itself, you need <a href="https://www.python.org/downloads/">Python</a> 3.11 or
+            later and Chrome, Chromium or Edge.</p>
+          <ol>
+            <li><a href="https://github.com/elisabetta115/cv-editor/archive/refs/heads/main.zip"><strong>Download</strong></a>
+              the project and unzip it, or clone it:
+              <pre><code>git clone https://github.com/elisabetta115/cv-editor.git</code></pre></li>
+            <li><strong>Open the editor</strong>: in the project folder, double-click <strong>Start CV Editor - Windows</strong>
+              on Windows or <strong>Start CV Editor - Mac.command</strong> on a Mac; on Linux, run
+              <pre><code>python3 src/editor.py</code></pre></li>
+          </ol>
+        </details>
+        <p>Everything else, from automatic translation to every option of the editor, is explained in the
+          <a href="https://github.com/elisabetta115/cv-editor#readme">guide on GitHub</a>.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -186,5 +231,18 @@
       see the <a href="https://github.com/elisabetta115/cv-editor/blob/main/THIRD-PARTY-NOTICES.md">third-party notices</a>.</p>
   </div>
 </footer>
+<script>
+  // the first button: straight to the download for this computer when that is clear (a Mac needs a choice of chip)
+  (() => {
+    const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
+    const file = platform.startsWith("win") ? ["CV-Editor-Windows-Setup.exe", "Windows"]
+               : platform.includes("linux") && !/android/i.test(navigator.userAgent) ? ["CV-Editor-Linux-x86_64.AppImage", "Linux"]
+               : null;
+    if (!file) return;
+    const button = document.getElementById("get");
+    button.href = "https://github.com/elisabetta115/cv-editor/releases/latest/download/" + file[0];
+    button.querySelector("span").textContent = "Download for " + file[1];
+  })();
+</script>
 </body>
 </html>

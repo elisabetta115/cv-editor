@@ -20,7 +20,7 @@ from .storage import (
     profiles as all_profiles, remove_profile_files, save_language, save_settings,
 )
 from .styles import COLORS, STYLE_GROUPS, STYLES, adjust_values
-from .workspace import ROOT, workspace
+from .workspace import EXAMPLE_CV, workspace
 
 
 def list_profiles():
@@ -115,7 +115,7 @@ def templates():
 
 def example():
     """The example CV (.json), opened by "Try the example"."""
-    return json.loads((ROOT / "examples" / "example-cv.json").read_text(encoding="utf-8"))
+    return json.loads(EXAMPLE_CV.read_text(encoding="utf-8"))
 
 
 def view(r):

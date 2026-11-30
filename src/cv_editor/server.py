@@ -8,6 +8,7 @@ import json
 import re
 import secrets
 import threading
+import time
 import urllib.request
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler
@@ -22,12 +23,13 @@ from .actions import (
 )
 from .storage import get_profile, profiles as all_profiles
 from .transfer import export_zip, import_cv, import_zip
-from .workspace import SRC, workspace
+from .workspace import APP, SRC, workspace
 
 
 PORT = 8765
 TOKEN = secrets.token_urlsafe(24)
-CODE_FILES = [SRC / "editor.py", SRC / "generate_cv.py", *sorted((SRC / "cv_editor").glob("*.py"))]
+# the app's code cannot change while it runs (and its .py files are packed inside it)
+CODE_FILES = [] if APP else [SRC / "editor.py", SRC / "generate_cv.py", *sorted((SRC / "cv_editor").glob("*.py"))]
 CODE_VERSION = [f.stat().st_mtime_ns for f in CODE_FILES]  # to notice when the code is updated while running
 UPDATED_PAGE = """<!doctype html><meta charset="utf-8"><title>CV Editor</title>
 <body style="font: 16px system-ui, sans-serif; margin: 15vh auto; max-width: 34em; line-height: 1.5">
@@ -35,6 +37,47 @@ UPDATED_PAGE = """<!doctype html><meta charset="utf-8"><title>CV Editor</title>
 <p>Close the small terminal window of the editor and open <b>CV Editor</b> again.</p></body>"""
 LOCK = threading.Lock()            # one file operation at a time
 MAX_BODY = 80_000_000              # bytes: the largest request (a .zip of every CV with its photos)
+ALIVE_EVERY = 4                    # seconds between the dots of /api/alive
+
+
+class OpenPages:
+    """The editor's pages open in the browser, for an editor that closes with the browser (the app, which has no
+    window of its own to close): such a page keeps a request to /api/alive open for as long as it is open."""
+
+    def __init__(self):
+        self.watched = False            # True: the pages keep /api/alive open (close_with_browser)
+        self.count = 0
+        self.since = time.monotonic()   # when the last one was closed (or the editor started)
+        self.lock = threading.Lock()
+
+    def opened(self):
+        with self.lock:
+            self.count += 1
+
+    def closed(self):
+        with self.lock:
+            self.count -= 1
+            self.since = time.monotonic()
+
+    def idle(self):
+        """Seconds without any page open (0 while one is)."""
+        with self.lock:
+            return 0 if self.count else time.monotonic() - self.since
+
+    def close_with_browser(self, server, after=60, check=5):
+        """Stops the server once no page has been open for `after` seconds: after the last one was closed, or after
+        the start if the browser never opened one. A minute is enough to reload a page or open the editor again."""
+        self.watched = True
+
+        def watch():
+            while self.idle() <= after:
+                time.sleep(check)
+            server.shutdown()
+
+        threading.Thread(target=watch, daemon=True).start()
+
+
+PAGES = OpenPages()
 
 
 # Folders the browser may read (nothing else): the editor's own files, the CV stylesheets and fonts, the pages made
@@ -184,6 +227,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, b"", "text/plain")
         if path == "/":
             return self._page()
+        if path == "/api/alive" and self._allowed():
+            return self._alive()
         if path.startswith("/api/"):
             return self._api("GET", path, Request(parse_qs(url.query), self.headers))
         return self._static(path)
@@ -221,7 +266,26 @@ class Handler(BaseHTTPRequestHandler):
         if [f.stat().st_mtime_ns for f in CODE_FILES] != CODE_VERSION:
             return self._send(200, UPDATED_PAGE.encode(), "text/html; charset=utf-8")
         page = (SRC / "editor.html").read_text(encoding="utf-8").replace("__TOKEN__", TOKEN)
+        page = page.replace("__CLOSES_WITH_BROWSER__", "yes" if PAGES.watched else "no")
         return self._send(200, page.encode(), "text/html; charset=utf-8")
+
+    def _alive(self):
+        """An answer that never ends while the page that asked is open: a dot every few seconds (see OpenPages).
+        Writing to a closed page fails, which ends it."""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        PAGES.opened()
+        try:
+            while True:
+                self.wfile.write(b".")
+                self.wfile.flush()
+                time.sleep(ALIVE_EVERY)
+        except OSError:
+            pass  # the page was closed or reloaded
+        finally:
+            PAGES.closed()
 
     def _static(self, path):
         """A file of the folders the browser may read: stylesheets, fonts, the generated pages and photos."""

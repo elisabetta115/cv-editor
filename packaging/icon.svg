@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- CV Editor's icon: the editor's blue mark with a CV on it. icon.png is this drawing at 1024 x 1024
+       (packaging/build.py makes the Windows and macOS icons from it). -->
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4b6cf0"/>
+      <stop offset="1" stop-color="#2a43b3"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b1440" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#blue)"/>
+  <g filter="url(#shadow)">
+    <path d="M352 222H606L716 332V762a40 40 0 0 1-40 40H352a40 40 0 0 1-40-40V262a40 40 0 0 1 40-40Z" fill="#fff"/>
+  </g>
+  <path d="M606 222V292a40 40 0 0 0 40 40H716Z" fill="#c7d1f8"/>
+  <circle cx="398" cy="384" r="46" fill="#3656d6"/>
+  <rect x="466" y="352" width="168" height="26" rx="13" fill="#3656d6"/>
+  <rect x="466" y="396" width="118" height="20" rx="10" fill="#9fb0ee"/>
+  <rect x="352" y="484" width="150" height="22" rx="11" fill="#3656d6"/>
+  <rect x="352" y="530" width="324" height="18" rx="9" fill="#c7d1f8"/>
+  <rect x="352" y="568" width="286" height="18" rx="9" fill="#c7d1f8"/>
+  <rect x="352" y="606" width="304" height="18" rx="9" fill="#c7d1f8"/>
+  <rect x="352" y="664" width="150" height="22" rx="11" fill="#3656d6"/>
+  <rect x="352" y="710" width="260" height="18" rx="9" fill="#c7d1f8"/>
+</svg>

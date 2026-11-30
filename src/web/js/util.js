@@ -1,5 +1,5 @@
 // Small helpers used everywhere: building elements, requests to the editor's server, messages, questions, panels.
-import { $, S, TOKEN } from "./state.js";
+import { $, CLOSES_WITH_BROWSER, S, TOKEN } from "./state.js";
 import { icon } from "./icons.js";
 import { button } from "./fields.js";
 import { updateBar } from "./design.js";
@@ -28,7 +28,10 @@ async function api(path, data, headers = {}) {
   else if (data !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(data); }
   let r;
   try { r = await fetch(path, opts); }
-  catch { throw new Error("The editor is not responding: maybe its terminal window was closed. Open it again."); }
+  catch {
+    throw new Error(CLOSES_WITH_BROWSER ? "CV Editor is not responding: open it again."
+                                        : "The editor is not responding: maybe its terminal window was closed. Open it again.");
+  }
   checkAllowed(r);
   const j = await r.json().catch(() => ({ error: `Error ${r.status}` }));
   if (!r.ok || j.error) throw new Error(j.error || `Error ${r.status}`);
@@ -36,7 +39,10 @@ async function api(path, data, headers = {}) {
 }
 // 403: the editor was restarted (new secret token) or updated while this page was open
 function checkAllowed(r) {
-  if (r.status === 403) throw new Error("This page is out of date: reload it (F5). If that does not help, close the editor's terminal window and open CV Editor again.");
+  if (r.status === 403) {
+    throw new Error("This page is out of date: reload it (F5). If that does not help, " +
+                    (CLOSES_WITH_BROWSER ? "open CV Editor again." : "close the editor's terminal window and open CV Editor again."));
+  }
 }
 const list = (o, k) => (Array.isArray(o[k]) ? o[k] : (o[k] = []));
 const table = (o, k) => (o[k] && typeof o[k] === "object" && !Array.isArray(o[k]) ? o[k] : (o[k] = {}));

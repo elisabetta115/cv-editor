@@ -1,6 +1,8 @@
 // What the whole editor shares: the state of the CV on screen (S), the secret token, the kinds of contact.
 
 const TOKEN = document.querySelector('meta[name="cv-editor-token"]').content;  // put in the page by the server
+// the app: no terminal window, the editor closes with the browser (alive.js)
+const CLOSES_WITH_BROWSER = document.querySelector('meta[name="cv-editor-closes-with-browser"]')?.content === "yes";
 const $ = s => document.querySelector(s);
 // the kinds of contact, in groups, with their names: they come with the CV (CONTACT_GROUPS in contacts.py)
 let CONTACT_GROUPS = [], CONTACT_TYPES = {}, ICON_NAMES = {}, WEB_CONTACTS = [];
@@ -33,5 +35,5 @@ const S = {
 };
 
 export {
-  $, CONTACT_GROUPS, CONTACT_TYPES, DESC_HINT, ICON_NAMES, S, setContactKinds, TOKEN, WEB_CONTACTS
+  $, CLOSES_WITH_BROWSER, CONTACT_GROUPS, CONTACT_TYPES, DESC_HINT, ICON_NAMES, S, setContactKinds, TOKEN, WEB_CONTACTS
 };

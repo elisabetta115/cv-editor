@@ -3,6 +3,16 @@
 CV Editor bundles a few works by other people. They keep their own licences, which are listed here.
 None of them restricts the CVs and PDFs you make with the editor: those are yours.
 
+## In the app: Python and Pillow
+
+The app (the downloads on the Releases page) also brings [Python](https://www.python.org), under the Python Software
+Foundation License, with the libraries Python uses (OpenSSL, zlib, libffi and others, listed in its licence), and
+[Pillow](https://python-pillow.github.io), under the MIT-CMU licence, with the libraries it uses for images
+(libjpeg-turbo, libpng, libwebp, FreeType and others), each under its own licence. Their full licences are inside
+the app: `Python-LICENSE.txt`, and `licenses/LICENSE` in the `pillow-*.dist-info` folder.
+It is made with [PyInstaller](https://pyinstaller.org), whose licence lets the apps it makes be shared under
+any licence.
+
 ## Fonts: SIL Open Font License 1.1
 
 The 33 font families in `src/fonts/` (Inter, Lato, Montserrat, Playfair Display, Source Sans 3 and others)

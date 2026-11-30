@@ -5,17 +5,45 @@ sidebar and with any of your photos.
 Everything is edited from a small local web editor with a live preview; each person's CV is kept in
 plain-text files and can be exported to (and imported from) a `.zip` file.
 
-It works for any number of people: every CV lives in its own folder in `cvs/`.
-CVs and PDFs contain personal data, so `cvs/` and `PDF/` are **never committed to git**: they stay on your
-computer. Use **Export** to keep a backup or to move a CV to another computer.
+It works for any number of people: every CV lives in its own folder.
+CVs and PDFs contain personal data: they stay on your computer, nothing is uploaded (and `cvs/` and `PDF/` are
+**never committed to git**). Use **Export** to keep a backup or to move a CV to another computer.
 
 ![The editor: sections on the left, the section being edited in the middle, the live preview on the right](docs/images/editor.png)
 
 ![The example CV in eight of the 50 styles](docs/images/styles.png)
 
-## Quick start
+## Download
 
-You need **Python 3.11 or newer** (free from [python.org/downloads](https://www.python.org/downloads/)) and
+The app is ready to use, with nothing else to install:
+
+| Your computer | Download | Then |
+|---|---|---|
+| **Windows** 10 or 11 | [CV-Editor-Windows-Setup.exe](https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Windows-Setup.exe) | Open it and follow the steps |
+| **Mac with an Apple chip** (M1 or later) | [CV-Editor-Mac-AppleChip.dmg](https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Mac-AppleChip.dmg) | Open it and drag **CV Editor** to **Applications** |
+| **Mac with an Intel processor** | [CV-Editor-Mac-Intel.dmg](https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Mac-Intel.dmg) | The same |
+| **Linux** (64-bit PC) | [CV-Editor-Linux-x86_64.AppImage](https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Linux-x86_64.AppImage) | Allow it to run as a program (right-click → **Properties** → **Permissions**), then double-click it |
+
+Not sure which Mac you have? Apple menu → **About This Mac**: it says *Chip* (an Apple chip) or *Processor*
+(Intel). All the versions are on the [Releases](https://github.com/elisabetta115/cv-editor/releases) page.
+
+- The app opens in your browser. It has no window of its own: it **closes by itself** about a minute after you
+  close its tab, and opening it again brings the editor back.
+- Your CVs are kept in **Documents → CV Editor**.
+- To make the PDFs it uses **Chrome**, Edge or Brave in the background: every Windows computer has Edge; on a Mac
+  that only has Safari, install [Chrome](https://www.google.com/chrome/) first.
+- **The first time**, Windows or macOS may warn you, because the app is not registered with Microsoft or Apple
+  (that costs money every year):
+  - **Windows** ("Windows protected your PC"): click **More info**, then **Run anyway**.
+  - **macOS** ("Apple could not verify…" or "cannot be opened"): click **Done**, open **System Settings →
+    Privacy & Security**, scroll down and click **Open Anyway** next to its name (on macOS 14 or older:
+    right-click the app, **Open**, then **Open** again). Then let it use your Documents folder when it asks.
+
+  It asks only once.
+
+## Or run it with Python
+
+To run the source code itself (to change it, or on a computer the app is not made for), you need **Python 3.11 or newer** (free from [python.org/downloads](https://www.python.org/downloads/)) and
 **Chrome**, Chromium or Edge (Edge is already on every Windows computer). Nothing else to install, no account:
 the editor runs on your computer only.
 
@@ -26,27 +54,23 @@ the editor runs on your computer only.
    - **Mac**: double-click **Start CV Editor - Mac.command**.
    - **Linux**, or any computer from a terminal: `python3 src/editor.py`
 
-The first time, Windows or macOS may warn you, because the file comes from the internet and its author is not
-registered with Microsoft or Apple:
-
-- **Windows** ("Windows protected your PC"): click **More info**, then **Run anyway**.
-- **macOS** ("cannot be opened" or "could not verify"): click **Done**, open **System Settings → Privacy &
-  Security**, scroll down and click **Open Anyway** next to the file's name (on macOS 14 or older: right-click the
-  file, **Open**, then **Open** again).
-
-It asks only once. See *Install* below for a shortcut to the editor and the optional extras.
+The first time, Windows or macOS may warn you about these files as about the app (see *Download* above): it asks
+only once. The CVs are kept in the `cvs/` folder of the project. See *Install* below for a shortcut to the editor
+and the optional extras.
 
 ## Open the editor
 
-Double-click the file for your computer in the project folder (see *Quick start*), look for **CV Editor** among
-your applications (see *Install* below), or run from the project folder:
+Open the app (see *Download*), or, with the source code, double-click the file for your computer in the project
+folder (see *Or run it with Python*), look for **CV Editor** among your applications (see *Install* below), or run
+from the project folder:
 
 ```bash
 python3 src/editor.py
 ```
 
 Your browser opens with the content on the left and the CV on the right.
-Keep the small window that opens with it (the terminal) open while you work: closing it closes the editor.
+With the source code, keep the small window that opens with it (the terminal) open while you work: closing it closes
+the editor (`--close-with-browser` makes it close by itself instead, like the app).
 The first time, with no CV yet, a welcome screen lets you create your CV, import a `.zip`
 file or try the example.
 
@@ -275,6 +299,8 @@ PDF/<name>/<language>/   the PDFs built from the terminal (not in git)
 examples/                an example CV to import
 docs/                    the project's web page (GitHub Pages) and the screenshots
 tests/                   the tests (see Tests below)
+packaging/               the app, with Python inside (see The app below): build.py builds it, smoke_test.py tries
+                         it, cv-editor.spec is PyInstaller's recipe, icon.svg / icon.png its icon
 Start CV Editor - …      the files to double-click on Windows (.bat) and macOS (.command): they find Python
                          3.11+ and run src/editor.py (.gitattributes keeps the .bat with Windows line endings)
 src/
@@ -283,7 +309,8 @@ src/
 ├── web/                 the rest of the editor's page, no build step needed:
 │   ├── editor.css       how the editor looks
 │   └── js/              what it does: JavaScript modules, one per job (main.js starts the editor,
-│                        state.js holds what they share, find.js the search, cvs.js the CV menu…)
+│                        state.js holds what they share, find.js the search, cvs.js the CV menu, alive.js
+│                        keeps the app open while a page is)
 ├── generate_cv.py       the command that builds every version of the CVs (the code is in cv_editor/)
 ├── cv_editor/           the code, one module per job (Python standard library only; Pillow optional):
 │   ├── server.py        the editor's local web server: every request is one line of ROUTES
@@ -402,7 +429,30 @@ the local server and its security checks, and the editor's page in headless Chro
 When a change to the pages is intended, update the fingerprints with
 `CV_UPDATE_REFERENCES=1 python3 -m unittest tests/test_render.py` and check `git diff`.
 `compare_pixels.py` also needs `pdftoppm` (poppler-utils) and Pillow; it saves the differences as images.
-GitHub runs the tests at every push (`.github/workflows/tests.yml`).
+GitHub runs the tests at every push (`.github/workflows/tests.yml`), on Linux, Windows and macOS.
+
+### The app
+
+The app is `src/editor.py` with Python inside, made with [PyInstaller](https://pyinstaller.org): nothing else to
+install. When it runs as the app, the editor keeps the CVs in Documents/CV Editor (`app_workspace()` in
+`workspace.py`), the generated pages and its log (`cv-editor.log`) in the folder each system keeps for what apps can
+make again, and it closes by itself a minute after its last page is closed (`OpenPages` in `server.py`, `alive.js`).
+On macOS it starts the editor as a process of its own and ends at once, so that opening it again works.
+
+```bash
+python3 -m pip install pyinstaller pillow
+python3 packaging/build.py        # the app of this computer's system, in dist/
+python3 packaging/smoke_test.py   # tries it: starts it, makes a PDF, waits for it to close by itself
+```
+
+GitHub builds the four apps (Windows, Mac with an Apple chip, Mac with an Intel processor, Linux) at every push
+that changes the code, and tries each one (`.github/workflows/apps.yml`). To publish a version:
+
+1. Set the version in `src/cv_editor/__init__.py` (`__version__ = "1.0.0"`) and push.
+2. When the *Apps* run of that push has passed, on GitHub: **Releases → Draft a new release**, a new tag
+   `v1.0.0` (*v* and the version), a title and what changed, then **Publish release**.
+3. In about ten minutes the four apps appear under the release, and the download links of this README and of
+   the web page (`releases/latest/download/…`) give them.
 
 ## Install
 

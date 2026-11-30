@@ -1,0 +1,70 @@
+# Builds the app for Windows, macOS and Linux (packaging/build.py: the editor with Python inside), and tries each one
+# as a person would (packaging/smoke_test.py). For a release, the apps are added to its downloads.
+name: Apps
+
+on:
+  push:
+    paths: ["src/**", "examples/**", "packaging/**", ".github/workflows/apps.yml"]
+  pull_request:
+    paths: ["src/**", "examples/**", "packaging/**", ".github/workflows/apps.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+            artifact: app-windows
+          - os: macos-15
+            name: macOS, Apple chip
+            artifact: app-mac-applechip
+          - os: macos-15-intel
+            name: macOS, Intel
+            artifact: app-mac-intel
+          - os: ubuntu-22.04     # an older Linux: the app runs on it and on the newer ones
+            name: Linux
+            artifact: app-linux
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install the tools that build the app
+        run: python -m pip install pyinstaller==6.22.3 pillow
+      - name: Build the app
+        run: python packaging/build.py
+      - name: Try the app (Chrome is already installed on GitHub's machines)
+        run: python packaging/smoke_test.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Add the apps to the release
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Upload them
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

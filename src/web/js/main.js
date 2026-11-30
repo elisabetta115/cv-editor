@@ -16,6 +16,7 @@ import "./languages.js";
 import "./photo.js";
 import "./preview.js";
 import "./cvs.js";
+import "./alive.js";
 import { $, S, setContactKinds } from "./state.js";
 import { api, fill, h, L, toast } from "./util.js";
 import { sync, tagSections } from "./changes.js";
