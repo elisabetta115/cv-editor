@@ -37,15 +37,33 @@ def find_chrome():
              "(alternatively use --html-only and print the HTML from the browser).")
 
 
-def print_pdf(chrome, source, target):
+# Chrome as a quiet tool, with nothing that could wait for a person: no keychain (macOS asks for it), no search for
+# devices to cast to (macOS asks for the local network), no updates, syncing or other work in the background
+CHROME_QUIET = ["--use-mock-keychain", "--password-store=basic", "--disable-extensions", "--disable-sync",
+                "--disable-background-networking", "--disable-component-update", "--no-service-autorun",
+                "--disable-features=MediaRouter,Translate,OptimizationHints", "--mute-audio"]
+
+
+def print_pdf(chrome, source, target, timeout=90):
     # ignore_cleanup_errors: on Windows, Chrome may still hold a file of its profile for a moment after it ends
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-        subprocess.run([
-            chrome, "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-            f"--user-data-dir={profile}", "--allow-file-access-from-files",
-            "--no-pdf-header-footer", "--print-to-pdf-no-header", "--virtual-time-budget=10000",
-            f"--print-to-pdf={target}", source.as_uri(),
-        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
+        try:
+            subprocess.run([
+                chrome, "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+                *CHROME_QUIET, f"--user-data-dir={profile}", "--allow-file-access-from-files",
+                "--no-pdf-header-footer", "--print-to-pdf-no-header", "--virtual-time-budget=10000",
+                f"--print-to-pdf={target}", source.as_uri(),
+            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=timeout)
+        except subprocess.TimeoutExpired as e:
+            raise RuntimeError(f"Chrome did not make the PDF within {timeout} seconds.{_said(e.stderr)}") from None
+        except subprocess.CalledProcessError as e:
+            raise RuntimeError(f"Chrome could not make the PDF (exit code {e.returncode}).{_said(e.stderr)}") from None
+
+
+def _said(stderr):
+    """The end of what Chrome wrote, for the error message."""
+    lines = (stderr or b"").decode("utf-8", "replace").strip().splitlines()
+    return (" Chrome said: " + " / ".join(lines[-4:])[-600:]) if lines else ""
 
 
 def count_pages(pdf):

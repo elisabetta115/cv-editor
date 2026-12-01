@@ -6,7 +6,7 @@
 
 It makes, in dist/:
     Windows   CV-Editor-Windows-Setup.exe        an installer (needs Inno Setup: https://jrsoftware.org/isinfo.php)
-    macOS     CV-Editor-Mac-AppleChip.dmg        or CV-Editor-Mac-Intel.dmg, for the kind of Mac it is built on
+    macOS     CV-Editor-Mac-AppleChip.dmg        for Macs with an Apple chip (built on one; on an Intel Mac: -Intel)
     Linux     CV-Editor-Linux-x86_64.AppImage    one file to double-click (downloads appimagetool the first time)
 
 GitHub builds all of them, tries them (packaging/smoke_test.py) and, for a release, adds them to its downloads:

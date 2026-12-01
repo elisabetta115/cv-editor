@@ -23,12 +23,9 @@ jobs:
           - os: windows-latest
             name: Windows
             artifact: app-windows
-          - os: macos-15
+          - os: macos-15           # Macs with an Apple chip (on Intel Macs: run it with Python)
             name: macOS, Apple chip
             artifact: app-mac-applechip
-          - os: macos-15-intel
-            name: macOS, Intel
-            artifact: app-mac-intel
           - os: ubuntu-22.04     # an older Linux: the app runs on it and on the newer ones
             name: Linux
             artifact: app-linux

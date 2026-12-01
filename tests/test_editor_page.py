@@ -9,6 +9,7 @@ from http.server import ThreadingHTTPServer
 
 from support import DataDirTestCase, chrome
 from cv_editor.contacts import CONTACT_GROUPS
+from cv_editor.pdf import CHROME_QUIET
 from cv_editor.server import Handler
 
 CHROME = chrome()
@@ -27,7 +28,7 @@ class EditorPageTest(DataDirTestCase):
         """(the page as the browser shows it once its scripts have run, the errors in the browser's console)"""
         url = f"http://127.0.0.1:{self.server.server_address[1]}/"
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-            r = subprocess.run([CHROME, "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run",
+            r = subprocess.run([CHROME, "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", *CHROME_QUIET,
                                 "--no-default-browser-check", f"--user-data-dir={profile}", "--enable-logging=stderr",
                                 "--v=0", "--virtual-time-budget=15000", "--dump-dom", url],
                                capture_output=True, text=True, timeout=120)

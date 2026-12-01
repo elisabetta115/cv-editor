@@ -21,11 +21,11 @@ The app is ready to use, with nothing else to install:
 |---|---|---|
 | **Windows** 10 or 11 | [CV-Editor-Windows-Setup.exe](https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Windows-Setup.exe) | Open it and follow the steps |
 | **Mac with an Apple chip** (M1 or later) | [CV-Editor-Mac-AppleChip.dmg](https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Mac-AppleChip.dmg) | Open it and drag **CV Editor** to **Applications** |
-| **Mac with an Intel processor** | [CV-Editor-Mac-Intel.dmg](https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Mac-Intel.dmg) | The same |
 | **Linux** (64-bit PC) | [CV-Editor-Linux-x86_64.AppImage](https://github.com/elisabetta115/cv-editor/releases/latest/download/CV-Editor-Linux-x86_64.AppImage) | Allow it to run as a program (right-click → **Properties** → **Permissions**), then double-click it |
 
-Not sure which Mac you have? Apple menu → **About This Mac**: it says *Chip* (an Apple chip) or *Processor*
-(Intel). All the versions are on the [Releases](https://github.com/elisabetta115/cv-editor/releases) page.
+The Mac app is for Macs with an Apple chip: Apple menu → **About This Mac** says *Chip*. On an older Mac, which
+says *Processor* (Intel), run it with Python instead (see *Or run it with Python* below).
+All the versions are on the [Releases](https://github.com/elisabetta115/cv-editor/releases) page.
 
 - The app opens in your browser. It has no window of its own: it **closes by itself** about a minute after you
   close its tab, and opening it again brings the editor back.
@@ -445,13 +445,13 @@ python3 packaging/build.py        # the app of this computer's system, in dist/
 python3 packaging/smoke_test.py   # tries it: starts it, makes a PDF, waits for it to close by itself
 ```
 
-GitHub builds the four apps (Windows, Mac with an Apple chip, Mac with an Intel processor, Linux) at every push
-that changes the code, and tries each one (`.github/workflows/apps.yml`). To publish a version:
+GitHub builds the three apps (Windows, Mac with an Apple chip, Linux) at every push that changes the code, and
+tries each one (`.github/workflows/apps.yml`). To publish a version:
 
 1. Set the version in `src/cv_editor/__init__.py` (`__version__ = "1.0.0"`) and push.
 2. When the *Apps* run of that push has passed, on GitHub: **Releases → Draft a new release**, a new tag
    `v1.0.0` (*v* and the version), a title and what changed, then **Publish release**.
-3. In about ten minutes the four apps appear under the release, and the download links of this README and of
+3. In about ten minutes the three apps appear under the release, and the download links of this README and of
    the web page (`releases/latest/download/…`) give them.
 
 ## Install

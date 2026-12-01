@@ -137,6 +137,28 @@ def program_in_dist(folder):
     return next(DIST.glob("CV-Editor-Linux-*.AppImage"))
 
 
+def chrome_alone():
+    """When the app makes no PDF: does Chrome work on this computer at all, without the app?"""
+    from cv_editor.pdf import CHROME_QUIET, find_chrome
+    try:
+        chrome = find_chrome()
+    except SystemExit as e:
+        return f"Chrome alone: {e}"
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        started = time.monotonic()
+        try:
+            r = subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", *CHROME_QUIET,
+                                f"--user-data-dir={profile}", "--dump-dom", "data:text/html,<p>hello"],
+                               capture_output=True, timeout=120)
+            what = f"exit code {r.returncode}, {'the page came' if b'hello' in r.stdout else 'no page'}"
+            said = r.stderr
+        except subprocess.TimeoutExpired as e:
+            what, said = "no answer within 120 seconds", e.stderr
+    lines = (said or b"").decode("utf-8", "replace").strip().splitlines()[-8:]
+    return (f"Chrome alone ({chrome}): {what}, after {time.monotonic() - started:.0f} s. It said:\n"
+            + "\n".join(lines))
+
+
 # ---------------------------------------------------------------------
 #  Using it
 # ---------------------------------------------------------------------
@@ -173,8 +195,8 @@ def try_the_app(program, data):
         step(f"making the PDF ({style})")
         status, kind, pdf = editor.request("POST", "/api/pdf", {"profile": name, "language": "en", "style": style,
                                                                 "data": content})
-        check(status == 200 and kind == "application/pdf" and pdf.startswith(b"%PDF"),
-              f"No PDF ({style}): {status} {pdf[:300]!r}")
+        if not (status == 200 and kind == "application/pdf" and pdf.startswith(b"%PDF")):
+            raise Failed(f"No PDF ({style}): {status} {pdf[:3000].decode('utf-8', 'replace')}\n\n{chrome_alone()}")
         pages = len(re.findall(rb"/Type\s*/Page(?![a-zA-Z])", pdf))
         seen[f"pdf {style}"] = f"{pages} pages, {len(pdf) // 1000} kB"
     if not data:
